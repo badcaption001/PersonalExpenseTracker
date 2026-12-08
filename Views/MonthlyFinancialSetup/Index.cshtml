@@ -1,0 +1,170 @@
+﻿@model PersonalExpenseTracker.ViewModels.MonthlyFinancialSetupViewModel
+
+@{
+    ViewData["Title"] = "Monthly Financial Setup";
+    var monthName = new DateTime(Model.Year, Model.Month, 1).ToString("MMMM yyyy");
+    var existingCount = Model.FixedExpenses?.Count ?? 0;
+}
+
+<div class="container-fluid px-2" style="max-width: 920px;">
+
+    <div class="card mb-4">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-light mb-2">STEP 1 OF YOUR MONTHLY FLOW</span>
+                <h2 class="mb-1">Monthly Financial Check-in</h2>
+                <p class="mb-0">Confirm your salary and recurring bills for <strong>@monthName</strong>.</p>
+            </div>
+            <span class="month-pill">● @monthName</span>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-4">
+            @TempData["Error"]
+        </div>
+    }
+
+    <form asp-action="CompleteSetup" method="post">
+        <input type="hidden" asp-for="Month" />
+        <input type="hidden" asp-for="Year" />
+
+        <!-- 1. Monthly Salary -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>1. Monthly Salary</span>
+                <span class="text-muted small">Required</span>
+            </div>
+            <div class="card-body">
+                <label asp-for="SalaryAmount" class="form-label">Monthly Salary (₹)</label>
+                <input asp-for="SalaryAmount"
+                       type="number"
+                       step="0.01"
+                       min="1"
+                       class="form-control"
+                       placeholder="Enter your monthly salary (e.g. 50000)" />
+                <span asp-validation-for="SalaryAmount" class="text-danger small mt-1 d-block"></span>
+            </div>
+        </div>
+
+        <!-- 2. Recurring Fixed Expenses (Existing + Add Multiple New Rows) -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span>2. Recurring Fixed Expenses (@existingCount)</span>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addExpenseRow()">
+                        + Add Expense
+                    </button>
+                    <a asp-controller="FixedMonthlyExpense" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                        Manage All
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="small mb-3">
+                    Update existing amounts or click <strong>+ Add Expense</strong> to add multiple recurring bills before saving.
+                </p>
+
+                <div id="fixedExpensesList" class="d-grid gap-3">
+                    @if (Model.FixedExpenses != null && Model.FixedExpenses.Any())
+                    {
+                        @for (int i = 0; i < Model.FixedExpenses.Count; i++)
+                        {
+                            <div class="p-3 rounded-3" style="background: rgba(11, 17, 32, 0.55); border: 1px solid var(--border-color);">
+                                <input type="hidden" asp-for="FixedExpenses[i].FixedMonthlyExpenseID" />
+                                <input type="hidden" asp-for="FixedExpenses[i].StartDate" />
+                                <input type="hidden" asp-for="FixedExpenses[i].IsActive" />
+
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Expense Name</label>
+                                        <input asp-for="FixedExpenses[i].ExpenseName" class="form-control" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Amount (₹)</label>
+                                        <input asp-for="FixedExpenses[i].Amount"
+                                               type="number"
+                                               step="0.01"
+                                               min="1"
+                                               class="form-control" />
+                                    </div>
+                                    <div class="col-md-2 text-md-end">
+                                        <span class="badge @(Model.FixedExpenses[i].IsActive ? "bg-success" : "bg-secondary")">
+                                            @(Model.FixedExpenses[i].IsActive ? "Active" : "Paused")
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div id="emptyExpenseAlert" class="alert alert-info mb-0">
+                            No fixed monthly expenses added yet. Click <strong>+ Add Expense</strong> above to add one!
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid mb-4">
+            <button type="submit" class="btn btn-primary btn-lg">
+                Complete Monthly Setup &amp; Go to Dashboard →
+            </button>
+        </div>
+    </form>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        let expenseIndex = @existingCount;
+
+        function addExpenseRow() {
+            const emptyAlert = document.getElementById('emptyExpenseAlert');
+            if (emptyAlert) emptyAlert.remove();
+
+            const list = document.getElementById('fixedExpensesList');
+            const row = document.createElement('div');
+            row.className = 'p-3 rounded-3';
+            row.style.background = 'rgba(11, 17, 32, 0.55)';
+            row.style.border = '1px solid rgba(139, 92, 246, 0.35)';
+
+            row.innerHTML = `
+                        <input type="hidden" name="FixedExpenses[${expenseIndex}].FixedMonthlyExpenseID" value="0" />
+                        <input type="hidden" name="FixedExpenses[${expenseIndex}].IsActive" value="true" />
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label small">New Expense Name</label>
+                                <input name="FixedExpenses[${expenseIndex}].ExpenseName"
+                                       class="form-control"
+                                       placeholder="Example: Room Rent, Internet, EMI"
+                                       required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Amount (₹)</label>
+                                <input name="FixedExpenses[${expenseIndex}].Amount"
+                                       type="number"
+                                       step="0.01"
+                                       min="1"
+                                       class="form-control"
+                                       placeholder="0.00"
+                                       required />
+                            </div>
+                            <div class="col-md-2 text-md-end">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.rounded-3').remove()">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    
+
+            list.appendChild(row);
+            expenseIndex++;
+        }
+    </script>
+}

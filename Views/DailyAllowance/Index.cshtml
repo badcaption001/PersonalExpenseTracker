@@ -1,0 +1,151 @@
+﻿@model PersonalExpenseTracker.ViewModels.DailyAllowanceViewModel
+
+@{
+    ViewData["Title"] = "Daily Allowance";
+    int selectedYear = ViewBag.SelectedYear != null ? Convert.ToInt32(ViewBag.SelectedYear) : DateTime.Now.Year;
+    int selectedMonth = ViewBag.SelectedMonth != null ? Convert.ToInt32(ViewBag.SelectedMonth) : DateTime.Now.Month;
+    var monthName = new DateTime(selectedYear, selectedMonth, 1).ToString("MMMM yyyy");
+
+    bool isCurrentMonth = selectedYear == DateTime.Now.Year && selectedMonth == DateTime.Now.Month;
+    int startDay = isCurrentMonth ? DateTime.Now.Day : 1;
+    int totalDays = DateTime.DaysInMonth(selectedYear, selectedMonth);
+}
+
+<div class="container-fluid px-2">
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-3">@TempData["Error"]</div>
+    }
+
+    <!-- Hero Safe-to-Spend Card -->
+    <div class="card mb-4" style="background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(20,184,166,0.10));">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-light mb-2">
+                    SAFE TO SPEND · @Model.RemainingDays DAY(S) LEFT IN @monthName.ToUpper()
+                </span>
+                <h1 class="mb-1 @(Model.DailyAllowance <= 0 ? "expense-text" : "income-text")" style="font-size: 2.5rem;">
+                    ₹@Model.DailyAllowance.ToString("N2") <span class="fs-6 text-muted fw-normal">/ day</span>
+                </h1>
+                <p class="mb-0 small">
+                    @if (Model.RemainingBalance > 0)
+                    {
+                        <span>You have <strong>₹@Model.RemainingBalance.ToString("N2")</strong> left for the remaining <strong>@Model.RemainingDays</strong> day(s).</span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">Your remaining balance for this month is ₹@Model.RemainingBalance.ToString("N2").</span>
+                    }
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Transaction" asp-action="Create" asp-route-type="Expense" class="btn btn-primary">
+                    + Log Today's Expense
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Month / Year Filter -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <form method="get" asp-action="Index" class="row g-3 align-items-end">
+                <div class="col-sm-4 col-md-3">
+                    <label class="form-label small">Year</label>
+                    <input type="number" name="year" value="@selectedYear" min="2000" max="2100" class="form-control" />
+                </div>
+                <div class="col-sm-5 col-md-4">
+                    <label class="form-label small">Month</label>
+                    <select name="month" class="form-select">
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            var mName = new DateTime(2000, m, 1).ToString("MMMM");
+                            <option value="@m" selected="@(m == selectedMonth)">@mName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-3 col-md-3">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        Check Month
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4 SQL Breakdown Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Monthly Salary</span>
+                    <h4 class="income-text mt-2 mb-0">₹@Model.SalaryAmount.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Active Fixed Bills</span>
+                    <h4 class="expense-text mt-2 mb-0">₹@Model.FixedExpenses.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Month's Daily Expenses</span>
+                    <h4 class="expense-text mt-2 mb-0">₹@Model.MonthlyExpenses.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Remaining Balance</span>
+                    <h4 class="balance-text mt-2 mb-0">₹@Model.RemainingBalance.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remaining Days Plan -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Daily Spending Plan (@monthName)</span>
+            <span class="text-muted small">@(totalDays - startDay + 1) day(s) shown</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                @for (int day = startDay; day <= totalDays; day++)
+                {
+                    var displayDate = new DateTime(selectedYear, selectedMonth, day);
+                    bool isToday = isCurrentMonth && day == DateTime.Now.Day;
+
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="p-3 rounded-3 text-center h-100"
+                             style="background: @(isToday ? "rgba(139,92,246,0.22)" : "rgba(11,17,32,0.55)");
+                            border: 1px solid @(isToday ? "rgba(167,139,250,0.6)" : "var(--border-color)");">
+                            <div class="small @(isToday ? "text-light fw-bold" : "text-muted")">
+                                @displayDate.ToString("dd MMM")
+                            </div>
+                            @if (isToday)
+                            {
+                                <span class="badge bg-primary my-1" style="font-size: 0.65rem;">TODAY</span>
+                            }
+                            <div class="fw-bold mt-1 @(Model.DailyAllowance > 0 ? "balance-text" : "expense-text")">
+                                ₹@Model.DailyAllowance.ToString("N2")
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

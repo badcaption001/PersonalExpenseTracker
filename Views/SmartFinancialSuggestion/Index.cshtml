@@ -1,0 +1,110 @@
+﻿@model PersonalExpenseTracker.ViewModels.SmartFinancialSuggestionViewModel
+
+@{
+    ViewData["Title"] = "Smart Financial Suggestions";
+}
+
+<div class="container-fluid px-2">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Smart Financial Suggestions</h2>
+            <p class="mb-0">Personalized savings &amp; allocation guidance based on your live numbers.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Highlight Banner -->
+    <div class="card mb-4" style="background: linear-gradient(135deg, rgba(139,92,246,0.16), rgba(20,184,166,0.09));">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="text-muted small text-uppercase fw-bold" style="letter-spacing:1.2px;">Remaining Balance</span>
+                <h2 class="income-text mt-1 mb-1">₹@Model.RemainingBalance.ToString("N2")</h2>
+                <p class="mb-0">@Model.FinancialMessage</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Breakdown -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Monthly Salary</span>
+                    <h4 class="income-text mt-2 mb-0">₹@Model.SalaryAmount.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Fixed Expenses</span>
+                    <h4 class="expense-text mt-2 mb-0">₹@Model.FixedExpenses.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Monthly Expenses</span>
+                    <h4 class="expense-text mt-2 mb-0">₹@Model.MonthlyExpenses.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Suggested Allocation -->
+    <h4 class="mb-3">Suggested Financial Allocation</h4>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge bg-success mb-2">30% Savings</span>
+                    <h3 class="income-text mb-1">₹@Model.SuggestedSavings.ToString("N2")</h3>
+                    <p class="text-muted small mb-0">Recommended monthly savings target</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge bg-primary mb-2">20% Emergency Fund</span>
+                    <h3 class="balance-text mb-1">₹@Model.SuggestedEmergencyFund.ToString("N2")</h3>
+                    <p class="text-muted small mb-0">Safety cushion for unexpected needs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge bg-info text-dark mb-2">10% Investment</span>
+                    <h3 class="mt-1 mb-1" style="color: var(--info);">₹@Model.SuggestedInvestment.ToString("N2")</h3>
+                    <p class="text-muted small mb-0">Illustrative long-term growth allocation</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Tips -->
+    <div class="card">
+        <div class="card-header">Smart Tips</div>
+        <div class="card-body">
+            @if (Model.Suggestions != null && Model.Suggestions.Any())
+            {
+                <ul class="mb-0">
+                    @foreach (var suggestion in Model.Suggestions)
+                    {
+                        <li class="mb-2 text-light">@suggestion</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No suggestions available for this month yet.</p>
+            }
+        </div>
+    </div>
+
+</div>

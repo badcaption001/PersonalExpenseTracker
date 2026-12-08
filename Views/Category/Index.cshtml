@@ -1,0 +1,128 @@
+﻿@model List<PersonalExpenseTracker.ViewModels.CategoryViewModel>
+
+@{
+    ViewData["Title"] = "Categories";
+    var categories = Model ?? new List<PersonalExpenseTracker.ViewModels.CategoryViewModel>();
+    var defaultCount = categories.Count(c => c.CategoryID <= 10);
+    var customCount = categories.Count(c => c.CategoryID > 10);
+}
+
+<div class="container-fluid px-2" style="max-width: 960px;">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Category Management</h2>
+            <p class="mb-0">Organize your global and custom transaction categories.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success mb-3">@TempData["Message"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-3">@TempData["Error"]</div>
+    }
+
+    <!-- Add New Category -->
+    <div class="card mb-4">
+        <div class="card-header">Add New Category</div>
+        <div class="card-body">
+            <form asp-controller="Category" asp-action="Create" method="post" class="row g-3 align-items-end">
+                <div class="col-md-9">
+                    <label class="form-label small">Category Name</label>
+                    <input type="text"
+                           name="CategoryName"
+                           class="form-control"
+                           placeholder="e.g. Groceries, Subscriptions, Freelance"
+                           maxlength="100"
+                           required />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        + Add Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Categories Table -->
+    <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Available Categories (@categories.Count)</span>
+            <div class="d-flex gap-2">
+                <span class="badge bg-secondary">@defaultCount Default</span>
+                <span class="badge bg-primary">@customCount Custom</span>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Category Name</th>
+                            <th>Type</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (categories.Any())
+                        {
+                            @foreach (var category in categories)
+                            {
+                                var isCustom = category.CategoryID > 10;
+                                <tr>
+                                    <td class="fw-semibold text-light">@category.CategoryName</td>
+                                    <td>
+                                        @if (isCustom)
+                                        {
+                                            <span class="badge bg-primary bg-opacity-75">Custom</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Default</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (isCustom)
+                                        {
+                                            <form asp-controller="Category"
+                                                  asp-action="Delete"
+                                                  method="post"
+                                                  style="display:inline;"
+                                                  onsubmit="return confirm('Are you sure you want to delete this category?');">
+                                                <input type="hidden" name="id" value="@category.CategoryID" />
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Built-in</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">
+                                    No categories available.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

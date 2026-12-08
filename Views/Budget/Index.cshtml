@@ -1,0 +1,156 @@
+﻿@model PersonalExpenseTracker.ViewModels.BudgetViewModel
+
+@{
+    ViewData["Title"] = "Monthly Budget";
+    int selectedYear = ViewBag.SelectedYear != null ? Convert.ToInt32(ViewBag.SelectedYear) : DateTime.Now.Year;
+    int selectedMonth = ViewBag.SelectedMonth != null ? Convert.ToInt32(ViewBag.SelectedMonth) : DateTime.Now.Month;
+    var monthName = new DateTime(selectedYear, selectedMonth, 1).ToString("MMMM yyyy");
+
+    decimal percentage = Model.MonthlyLimit > 0
+        ? (Model.TotalExpenses / Model.MonthlyLimit) * 100
+        : 0;
+    decimal progress = Math.Min(percentage, 100);
+}
+
+<div class="container-fluid px-2">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Monthly Budget</h2>
+            <p class="mb-0">Set and monitor your spending limit for <strong>@monthName</strong>.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success mb-3">@TempData["Message"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-3">@TempData["Error"]</div>
+    }
+
+    <!-- Month Filter + Set Budget Side-by-Side -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Select Month</div>
+                <div class="card-body">
+                    <form asp-controller="Budget" asp-action="Index" method="get" class="row g-3 align-items-end">
+                        <div class="col-sm-4">
+                            <label class="form-label small">Year</label>
+                            <input type="number" name="year" value="@selectedYear" class="form-control" required />
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label small">Month</label>
+                            <select name="month" class="form-select">
+                                @for (int i = 1; i <= 12; i++)
+                                {
+                                    <option value="@i" selected="@(i == selectedMonth)">
+                                        @(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i))
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-outline-primary w-100">View</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Set Monthly Budget (@monthName)</div>
+                <div class="card-body">
+                    <form asp-controller="Budget" asp-action="Save" method="post" class="row g-3 align-items-end">
+                        <input type="hidden" asp-for="Month" />
+                        <input type="hidden" asp-for="Year" />
+
+                        <div class="col-sm-8">
+                            <label class="form-label small">Monthly Budget Amount (₹)</label>
+                            <input asp-for="MonthlyLimit"
+                                   type="number"
+                                   step="0.01"
+                                   min="1"
+                                   class="form-control"
+                                   placeholder="Enter monthly budget"
+                                   required />
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-primary w-100">Save Budget</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 Dark Fintech KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Monthly Budget</span>
+                    <h3 class="balance-text mt-2 mb-0">₹@Model.MonthlyLimit.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Total Expenses</span>
+                    <h3 class="expense-text mt-2 mb-0">₹@Model.TotalExpenses.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Remaining Budget</span>
+                    <h3 class="mt-2 mb-0 @(Model.RemainingBudget < 0 ? "expense-text" : "income-text")">
+                        ₹@Model.RemainingBudget.ToString("N2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    @if (Model.MonthlyLimit > 0)
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Budget Usage</span>
+                <span class="fw-bold @(percentage >= 100 ? "expense-text" : "balance-text")">@percentage.ToString("0.##")%</span>
+            </div>
+            <div class="card-body">
+                <div class="progress" style="height: 16px;">
+                    <div class="progress-bar"
+                         role="progressbar"
+                         style="width: @(progress.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                    </div>
+                </div>
+
+                @if (percentage >= 100)
+                {
+                    <div class="alert alert-danger mt-3 mb-0">
+                        Your monthly budget has been exceeded!
+                    </div>
+                }
+                else if (percentage >= 80)
+                {
+                    <div class="alert alert-warning mt-3 mb-0">
+                        Warning! You have used @percentage.ToString("0.##")% of your monthly budget.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+</div>

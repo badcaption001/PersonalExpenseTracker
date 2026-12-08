@@ -1,0 +1,17 @@
+{
+  "name": "FinTrack - Personal Expense Tracker",
+  "short_name": "FinTrack",
+  "start_url": "/Home/Index",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#8B5CF6",
+  "icons": [
+    {
+      "src": "/images/icon.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

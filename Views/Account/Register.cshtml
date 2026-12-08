@@ -1,0 +1,233 @@
+﻿@model PersonalExpenseTracker.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account | Personal Expense Tracker</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-glow glow-one"></div>
+    <div class="auth-glow glow-two"></div>
+    <div class="auth-grid"></div>
+
+    <main class="auth-wrapper">
+
+        <section class="auth-showcase">
+
+            <a asp-controller="Account" asp-action="Login"
+               class="auth-brand">
+                <span class="brand-icon">✦</span>
+                <span>FinTrack</span>
+            </a>
+
+            <div class="showcase-content">
+
+                <span class="welcome-label">
+                    YOUR MONEY. YOUR FUTURE.
+                </span>
+
+                <h1>
+                    Make every
+                    <span>rupee count.</span>
+                </h1>
+
+                <p>
+                    Take control of your finances, understand your spending
+                    and build smarter money habits with one simple platform.
+                </p>
+
+                <div class="showcase-features">
+
+                    <div class="feature-item">
+                        <span class="feature-icon">↗</span>
+                        <div>
+                            <strong>Smart Expense Tracking</strong>
+                            <small>Know exactly where your money goes.</small>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">◈</span>
+                        <div>
+                            <strong>Daily Money Insights</strong>
+                            <small>Plan your spending with confidence.</small>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">✧</span>
+                        <div>
+                            <strong>Better Financial Decisions</strong>
+                            <small>Build a stronger financial future.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="floating-finance-card">
+                    <div class="finance-card-top">
+                        <span>YOUR FINANCIAL JOURNEY</span>
+                        <span class="live-dot"></span>
+                    </div>
+
+                    <div class="finance-card-title">
+                        Start building better habits.
+                    </div>
+
+                    <div class="finance-card-bottom">
+                        <span>Track</span>
+                        <span>Save</span>
+                        <span>Grow</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="showcase-footer">
+                © 2026 FinTrack · Designed for smarter finances
+            </div>
+
+        </section>
+
+        <section class="auth-form-section">
+
+            <div class="auth-form-card">
+
+                <div class="mobile-brand">
+                    <span class="brand-icon">✦</span>
+                    FinTrack
+                </div>
+
+                <div class="form-heading">
+                    <span class="form-eyebrow">GET STARTED TODAY</span>
+
+                    <h2>Create your account</h2>
+
+                    <p>
+                        Join us and take your first step towards financial freedom.
+                    </p>
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Register"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="auth-input-group">
+                        <label asp-for="FullName">Full Name</label>
+
+                        <div class="auth-input-wrapper">
+                            <span class="input-icon">♙</span>
+
+                            <input asp-for="FullName"
+                                   class="form-control auth-input"
+                                   placeholder="Enter your full name"
+                                   autocomplete="name" />
+                        </div>
+
+                        <span asp-validation-for="FullName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="auth-input-group">
+                        <label asp-for="Email">Email Address</label>
+
+                        <div class="auth-input-wrapper">
+                            <span class="input-icon">✉</span>
+
+                            <input asp-for="Email"
+                                   class="form-control auth-input"
+                                   placeholder="you@example.com"
+                                   autocomplete="email" />
+                        </div>
+
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="auth-input-group">
+                        <label asp-for="Password">Password</label>
+
+                        <div class="auth-input-wrapper">
+                            <span class="input-icon">♙</span>
+
+                            <input asp-for="Password"
+                                   type="password"
+                                   class="form-control auth-input"
+                                   placeholder="Create a strong password"
+                                   autocomplete="new-password" />
+                        </div>
+
+                        <span asp-validation-for="Password"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="auth-input-group">
+                        <label asp-for="ConfirmPassword">
+                            Confirm Password
+                        </label>
+
+                        <div class="auth-input-wrapper">
+                            <span class="input-icon">✓</span>
+
+                            <input asp-for="ConfirmPassword"
+                                   type="password"
+                                   class="form-control auth-input"
+                                   placeholder="Re-enter your password"
+                                   autocomplete="new-password" />
+                        </div>
+
+                        <span asp-validation-for="ConfirmPassword"
+                              class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="auth-submit-btn">
+                        Create My Account
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="auth-divider">
+                    <span>ALREADY A MEMBER?</span>
+                </div>
+
+                <a asp-controller="Account"
+                   asp-action="Login"
+                   class="auth-switch-link">
+                    Sign in to your account →
+                </a>
+
+                <div class="auth-security-note">
+                    <span>✦</span>
+                    Your financial journey starts here.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+</body>
+</html>

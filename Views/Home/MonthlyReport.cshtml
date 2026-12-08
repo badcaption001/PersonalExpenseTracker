@@ -1,0 +1,207 @@
+﻿@model PersonalExpenseTracker.ViewModels.MonthlyReportViewModel
+
+@{
+    ViewData["Title"] = "Monthly Report";
+    int selectedYear = ViewBag.SelectedYear != null ? Convert.ToInt32(ViewBag.SelectedYear) : DateTime.Now.Year;
+    int selectedMonth = ViewBag.SelectedMonth != null ? Convert.ToInt32(ViewBag.SelectedMonth) : DateTime.Now.Month;
+    var monthName = new DateTime(selectedYear, selectedMonth, 1).ToString("MMMM yyyy");
+}
+
+<div class="container-fluid px-2">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Monthly Expense Report</h2>
+            <p class="mb-0">Financial performance &amp; category breakdown for <strong>@monthName</strong>.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Home"
+               asp-action="ExportMonthlyReport"
+               asp-route-year="@selectedYear"
+               asp-route-month="@selectedMonth"
+               class="btn btn-primary btn-sm">
+                Download PDF Report
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger mb-3">@ViewBag.Error</div>
+    }
+
+    <!-- Filter -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <form asp-controller="Home" asp-action="MonthlyReport" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small">Year</label>
+                    <input type="number" name="year" value="@selectedYear" class="form-control" required />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label small">Month</label>
+                    <select name="month" class="form-select">
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            <option value="@i" selected="@(i == selectedMonth)">
+                                @(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i))
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        Generate Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4 Dark Fintech KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Total Income</span>
+                    <h3 class="income-text mt-2 mb-0">₹@Model.TotalIncome.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Total Expenses</span>
+                    <h3 class="expense-text mt-2 mb-0">₹@Model.TotalExpenses.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Balance</span>
+                    <h3 class="mt-2 mb-0 @(Model.Balance < 0 ? "expense-text" : "balance-text")">
+                        ₹@Model.Balance.ToString("N2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Transactions</span>
+                    <h3 class="mt-2 mb-0">@Model.TotalTransactions</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Side by Side -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header">Monthly Income vs Expenses</div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <div style="width: 100%; max-height: 320px;">
+                        <canvas id="monthlyComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">Category-wise Expenses</div>
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <div style="width: 100%; max-width: 320px;">
+                        <canvas id="categoryExpenseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const income = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TotalIncome));
+    const totalExpenses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TotalExpenses));
+    const ChartConstructor = Reflect.get(window, 'Chart');
+
+    const monthlyCanvas = document.getElementById('monthlyComparisonChart');
+    if (monthlyCanvas && ChartConstructor) {
+        new ChartConstructor(monthlyCanvas, {
+            type: 'bar',
+            data: {
+                labels: ['Income', 'Expenses'],
+                datasets: [{
+                    label: 'Amount (₹)',
+                    data: [income, totalExpenses],
+                    backgroundColor: ['rgba(20, 184, 166, 0.75)', 'rgba(248, 113, 113, 0.75)'],
+                    borderColor: ['#14B8A6', '#F87171'],
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#A7B3C8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.08)' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#A7B3C8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            }
+        });
+    }
+
+    const categoryExpenses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.CategoryExpenses));
+    const expenses = Array.isArray(categoryExpenses) ? categoryExpenses : [];
+    const labels = expenses.map(item => item.CategoryName);
+    const amounts = expenses.map(item => item.TotalAmount);
+
+    const ctx = document.getElementById('categoryExpenseChart');
+    if (ctx && ChartConstructor && expenses.length > 0) {
+        new ChartConstructor(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Expenses',
+                    data: amounts,
+                    backgroundColor: ['#8B5CF6', '#14B8A6', '#F87171', '#FBBF24', '#38BDF8', '#A78BFA', '#2DD4BF'],
+                    borderColor: '#172238',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#A7B3C8', padding: 14 }
+                    }
+                }
+            }
+        });
+    } else if (ctx) {
+        ctx.insertAdjacentHTML(
+            'afterend',
+            '<p class="text-muted text-center mt-3 mb-0">No category expenses found for this month.</p>'
+        );
+    }
+</script>

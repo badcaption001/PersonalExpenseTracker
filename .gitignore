@@ -1,0 +1,9 @@
+.vs/
+bin/
+obj/
+**/bin/
+**/obj/
+appsettings.Development.json
+.env
+ *.csproj.user
+*.csproj.user

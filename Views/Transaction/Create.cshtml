@@ -1,0 +1,295 @@
+﻿@{
+    ViewData["Title"] = "Add Transaction";
+    var selectedType = ViewBag.TransactionType?.ToString() ?? "Expense";
+}
+
+<div class="container-fluid px-2" style="max-width: 680px;">
+
+    <!-- Smart GPay / Receipt Scanner Card -->
+    <div class="card mb-4" style="background: linear-gradient(135deg, rgba(139,92,246,0.14), rgba(20,184,166,0.08));">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>✧ Smart Scan: GPay Screenshot / Receipt Photo</span>
+            <span class="badge bg-primary">OCR Auto-Fill</span>
+        </div>
+        <div class="card-body">
+            <p class="small mb-3">
+                Upload a <strong>GPay payment screenshot</strong> or <strong>bill photo</strong> to auto-fill the amount and details below.
+            </p>
+
+            <div class="row g-3 align-items-center">
+                <div class="col-md-8">
+                    <input type="file"
+                           id="receiptImageInput"
+                           accept="image/*"
+                           class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <button type="button" id="scanBtn" class="btn btn-outline-primary w-100" onclick="scanReceipt()">
+                        Scan Amount
+                    </button>
+                </div>
+            </div>
+
+            <div id="scanStatus" class="small mt-3 text-info d-none"></div>
+
+            <div id="receiptPreviewBox" class="mt-3 d-none">
+                <img id="receiptPreview" alt="Receipt Preview"
+                     style="max-height: 150px; border-radius: 10px; border: 1px solid var(--border-color);" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Transaction Form -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Add New Transaction</span>
+            <a asp-controller="Transaction" asp-action="History" class="btn btn-outline-primary btn-sm">
+                View History
+            </a>
+        </div>
+
+        <div class="card-body">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger mb-3">
+                    @ViewBag.Error
+                </div>
+            }
+
+            <form asp-controller="Transaction" asp-action="Create" method="post">
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Transaction Type</label>
+                        <select id="TypeSelect" name="Type" class="form-select" required>
+                            <option value="Income" selected="@(selectedType == "Income")">
+                                Income
+                            </option>
+                            <option value="Expense" selected="@(selectedType == "Expense")">
+                                Expense
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Category</label>
+                        <select id="CategorySelect" name="CategoryID" class="form-select" required>
+                            <option value="">Select Category</option>
+                            @if (ViewBag.Categories != null)
+                            {
+                                @foreach (var category in ViewBag.Categories)
+                                {
+                                    <option value="@category.CategoryID">
+                                        @category.CategoryName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Amount (₹)</label>
+                        <input id="AmountInput"
+                               type="number"
+                               name="Amount"
+                               class="form-control"
+                               placeholder="0.00"
+                               required
+                               min="0.01"
+                               step="0.01" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Date</label>
+                        <input id="DateInput"
+                               type="date"
+                               name="TransactionDate"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                               class="form-control"
+                               required />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Description</label>
+                    <input id="DescriptionInput"
+                           type="text"
+                           name="Description"
+                           class="form-control"
+                           placeholder="e.g. Lunch, Uber ride, Paid to Swiggy"
+                           maxlength="255" />
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        Save Transaction →
+                    </button>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+        const fileInput = document.getElementById('receiptImageInput');
+        const previewBox = document.getElementById('receiptPreviewBox');
+        const previewImg = document.getElementById('receiptPreview');
+        const statusEl = document.getElementById('scanStatus');
+
+        if (fileInput instanceof HTMLInputElement) {
+            fileInput.addEventListener('change', () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (file && previewImg instanceof HTMLImageElement && previewBox) {
+                    previewImg.src = URL.createObjectURL(file);
+                    previewBox.classList.remove('d-none');
+                    scanReceipt();
+                }
+            });
+        }
+
+        async function scanReceipt() {
+            const file = (fileInput instanceof HTMLInputElement && fileInput.files) ? fileInput.files[0] : null;
+            if (!file) {
+                if (statusEl) {
+                    statusEl.textContent = 'Please select a GPay screenshot or receipt photo first.';
+                    statusEl.className = 'small mt-3 text-warning';
+                }
+                return;
+            }
+
+            const tesseractApi = Reflect.get(window, 'Tesseract');
+            if (!tesseractApi) {
+                if (statusEl) {
+                    statusEl.textContent = 'Scanner library is still loading. Please try again in a second.';
+                    statusEl.className = 'small mt-3 text-warning';
+                }
+                return;
+            }
+
+            const scanBtn = document.getElementById('scanBtn');
+            if (scanBtn instanceof HTMLButtonElement) scanBtn.disabled = true;
+            if (statusEl) {
+                statusEl.className = 'small mt-3 text-info';
+                statusEl.textContent = 'Scanning image... please wait a moment.';
+            }
+
+            try {
+                const result = await tesseractApi.recognize(file, 'eng', {
+                    logger: function (m = { status: '', progress: 0 }) {
+                        if (m && m.status === 'recognizing text' && statusEl) {
+                            const pct = Math.round((m.progress || 0) * 100);
+                            statusEl.textContent = `Reading text from image... ${pct}%`;
+                        }
+                    }
+                });
+
+                const text = (result && result.data && result.data.text) ? String(result.data.text) : '';
+                const extractedAmount = extractAmount(text);
+                const extractedDesc = extractDescription(text);
+
+                const amountInput = document.getElementById('AmountInput');
+                const typeSelect = document.getElementById('TypeSelect');
+                const descInput = document.getElementById('DescriptionInput');
+
+                if (extractedAmount && amountInput instanceof HTMLInputElement && typeSelect instanceof HTMLSelectElement) {
+                    amountInput.value = extractedAmount;
+                    typeSelect.value = 'Expense';
+                }
+
+                if (extractedDesc && descInput instanceof HTMLInputElement) {
+                    descInput.value = extractedDesc;
+                }
+
+                autoSelectCategory(text);
+
+                if (statusEl) {
+                    if (extractedAmount) {
+                        statusEl.className = 'small mt-3 text-success';
+                        statusEl.textContent = `Detected ₹${extractedAmount}${extractedDesc ? ' · ' + extractedDesc : ''}. Please verify and click Save!`;
+                    } else {
+                        statusEl.className = 'small mt-3 text-warning';
+                        statusEl.textContent = 'Could not clearly detect an amount. Please enter the amount manually.';
+                    }
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.className = 'small mt-3 text-danger';
+                    statusEl.textContent = 'Error reading image. Please try another screenshot or enter manually.';
+                }
+            } finally {
+                if (scanBtn instanceof HTMLButtonElement) scanBtn.disabled = false;
+            }
+        }
+
+        function extractAmount(text = '') {
+            const patterns = [
+                /(?:₹|Rs\.?|INR)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/gi,
+                /(?:Total|Grand Total|Amount|Paid)\s*[:\-]?\s*(?:₹|Rs\.?|INR)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/gi
+            ];
+
+            /** @@type {number[]} */
+            const candidates = [];
+            for (const regex of patterns) {
+                let match;
+                while ((match = regex.exec(text)) !== null) {
+                    const num = parseFloat(match[1].replace(/,/g, ''));
+                    if (!isNaN(num) && num > 0 && num < 10000000) {
+                        candidates.push(num);
+                    }
+                }
+            }
+
+            if (candidates.length > 0) {
+                return Math.max(...candidates).toFixed(2);
+            }
+            return null;
+        }
+
+        function extractDescription(text = '') {
+            const gpayMatch = text.match(/(?:Paid to|To)\s+([A-Za-z0-9 &.'-]{2,40})/i);
+            if (gpayMatch && gpayMatch[1]) {
+                return gpayMatch[1].trim();
+            }
+
+            const lines = text.split('\n')
+                .map((l) => l.trim())
+                .filter((l) => l.length > 3 && /[A-Za-z]{3,}/.test(l));
+
+            return lines.length > 0 ? lines[0].substring(0, 60) : '';
+        }
+
+        function autoSelectCategory(text = '') {
+            const lower = text.toLowerCase();
+            const select = document.getElementById('CategorySelect');
+            if (!(select instanceof HTMLSelectElement)) return;
+
+            const rules = [
+                { keywords: ['swiggy', 'zomato', 'food', 'cafe', 'restaurant', 'tea', 'coffee', 'hotel', 'bakery'], cat: 'food' },
+                { keywords: ['uber', 'ola', 'rapido', 'petrol', 'fuel', 'metro', 'bus', 'train', 'travel'], cat: 'travel' },
+                { keywords: ['amazon', 'flipkart', 'myntra', 'mart', 'store', 'shopping'], cat: 'shopping' },
+                { keywords: ['medical', 'pharmacy', 'hospital', 'clinic', 'apollo'], cat: 'medical' },
+                { keywords: ['electricity', 'water', 'recharge', 'airtel', 'jio', 'wifi', 'bill'], cat: 'bill' }
+            ];
+
+            for (const rule of rules) {
+                if (rule.keywords.some(/** @@param {string} k */ function (k) { return lower.includes(k); })) {
+                    for (const opt of select.options) {
+                        if (opt.text.toLowerCase().includes(rule.cat)) {
+                            select.value = opt.value;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+}

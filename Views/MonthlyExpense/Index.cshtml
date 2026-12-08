@@ -1,0 +1,112 @@
+﻿@model List<PersonalExpenseTracker.ViewModels.MonthlyExpenseViewModel>
+
+@{
+    ViewData["Title"] = "This Month's Expenses";
+    var items = Model ?? new List<PersonalExpenseTracker.ViewModels.MonthlyExpenseViewModel>();
+    decimal totalExpenses = items.Sum(x => x.Amount);
+
+    int selectedYear = ViewBag.SelectedYear != null ? Convert.ToInt32(ViewBag.SelectedYear) : DateTime.Now.Year;
+    int selectedMonth = ViewBag.SelectedMonth != null ? Convert.ToInt32(ViewBag.SelectedMonth) : DateTime.Now.Month;
+    var monthName = new DateTime(selectedYear, selectedMonth, 1).ToString("MMMM yyyy");
+}
+
+<div class="container-fluid px-2">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Monthly Expenses</h2>
+            <p class="mb-0">Manually recorded expenses for <strong>@monthName</strong>.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-3">@TempData["Error"]</div>
+    }
+
+    <!-- Month Filter + Total Card -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header">Filter by Month</div>
+                <div class="card-body">
+                    <form asp-controller="MonthlyExpense" asp-action="Index" method="get" class="row g-3 align-items-end">
+                        <div class="col-sm-5">
+                            <label class="form-label small">Month</label>
+                            <select name="month" class="form-select">
+                                @for (int i = 1; i <= 12; i++)
+                                {
+                                    <option value="@i" selected="@(selectedMonth == i)">
+                                        @(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i))
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label small">Year</label>
+                            <input type="number" name="year" class="form-control" value="@selectedYear" min="1" required />
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-primary w-100">View</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <span class="text-muted small">Total Expenses (@monthName)</span>
+                    <h2 class="expense-text mt-2 mb-1">₹@totalExpenses.ToString("N2")</h2>
+                    <span class="text-muted small">@items.Count expense record(s)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expense List -->
+    <div class="card">
+        <div class="card-header">Expense Details</div>
+        <div class="card-body p-0">
+            @if (items.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var expense in items)
+                            {
+                                <tr>
+                                    <td>@expense.TransactionDate.ToString("dd MMM yyyy")</td>
+                                    <td><span class="badge bg-secondary">@expense.CategoryName</span></td>
+                                    <td>@(string.IsNullOrWhiteSpace(expense.Description) ? "-" : expense.Description)</td>
+                                    <td class="text-end expense-text">₹@expense.Amount.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="p-4">
+                    <div class="alert alert-info mb-0">
+                        No expenses recorded for @monthName.
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>

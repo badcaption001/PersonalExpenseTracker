@@ -1,0 +1,211 @@
+﻿@model PersonalExpenseTracker.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Personal Expense Tracker</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-glow glow-one"></div>
+    <div class="auth-glow glow-two"></div>
+    <div class="auth-grid"></div>
+
+    <main class="auth-wrapper">
+
+        <section class="auth-showcase">
+
+            <a asp-controller="Account" asp-action="Login"
+               class="auth-brand">
+                <span class="brand-icon">✦</span>
+                <span>FinTrack</span>
+            </a>
+
+            <div class="showcase-content">
+
+                <span class="welcome-label">
+                    WELCOME BACK.
+                </span>
+
+                <h1>
+                    Stay in control
+                    <span>of your money.</span>
+                </h1>
+
+                <p>
+                    Check your daily allowance, log today's expenses,
+                    and keep your monthly budget on track in one place.
+                </p>
+
+                <div class="showcase-features">
+
+                    <div class="feature-item">
+                        <span class="feature-icon">↗</span>
+                        <div>
+                            <strong>Monthly Setup Sync</strong>
+                            <small>Salary and fixed bills calculated automatically.</small>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">◈</span>
+                        <div>
+                            <strong>Live Daily Allowance</strong>
+                            <small>Know exactly how much you can safely spend today.</small>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">✧</span>
+                        <div>
+                            <strong>Clear Monthly Reports</strong>
+                            <small>Visual charts with Excel and PDF exports.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="floating-finance-card">
+                    <div class="finance-card-top">
+                        <span>TODAY'S FOCUS</span>
+                        <span class="live-dot"></span>
+                    </div>
+
+                    <div class="finance-card-title">
+                        One clear road from setup to savings.
+                    </div>
+
+                    <div class="finance-card-bottom">
+                        <span>Setup</span>
+                        <span>Track</span>
+                        <span>Save</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="showcase-footer">
+                © 2026 FinTrack · Designed for smarter finances
+            </div>
+
+        </section>
+
+        <section class="auth-form-section">
+
+            <div class="auth-form-card">
+
+                <div class="mobile-brand">
+                    <span class="brand-icon">✦</span>
+                    FinTrack
+                </div>
+
+                <div class="form-heading">
+                    <span class="form-eyebrow">WELCOME BACK</span>
+
+                    <h2>Sign in to your account</h2>
+
+                    <p>
+                        Enter your email and password to continue to your dashboard.
+                    </p>
+                </div>
+
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-success mb-3" role="alert">
+                        @TempData["Message"]
+                    </div>
+                }
+
+                <form asp-controller="Account"
+                      asp-action="Login"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="auth-input-group">
+                        <label asp-for="Email">Email Address</label>
+
+                        <div class="auth-input-wrapper">
+                            <span class="input-icon">✉</span>
+
+                            <input asp-for="Email"
+                                   class="form-control auth-input"
+                                   placeholder="you@example.com"
+                                   autocomplete="email" />
+                        </div>
+
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="auth-input-group">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label asp-for="Password" class="mb-0">Password</label>
+                            <a asp-controller="Account" asp-action="ForgotPassword"
+                               style="font-size: 12px; color: #A78BFA; font-weight: 600;">
+                                Forgot Password?
+                            </a>
+                        </div>
+
+                        <div class="auth-input-wrapper">
+                            <span class="input-icon">🔒</span>
+
+                            <input asp-for="Password"
+                                   type="password"
+                                   class="form-control auth-input"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password" />
+                        </div>
+
+                        <span asp-validation-for="Password"
+                              class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="auth-submit-btn">
+                        Sign In
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="auth-divider">
+                    <span>NEW TO FINTRACK?</span>
+                </div>
+
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="auth-switch-link">
+                    Create a new account →
+                </a>
+
+                <div class="auth-security-note">
+                    <span>✦</span>
+                    Your financial data stays private and secure.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+</body>
+</html>
